@@ -199,16 +199,27 @@ def plot_compression_time():
     ax.grid(axis='y', linestyle='--', alpha=0.4)
     ax.set_ylim(0, grp['compression_time'].max() * 1200)
 
-    # Anotasi grup
-    ax.axvspan(-0.5, 2.5, alpha=0.04, color='#1565C0')
-    ax.axvspan(2.5, 5.5, alpha=0.04, color='#2E7D32')
-    ax.axvspan(5.5, 10.5, alpha=0.04, color='#E53935')
-    ax.text(1, ax.get_ylim()[1] * 0.94, 'Haar', ha='center', fontsize=9,
-            color='#1565C0', fontweight='bold')
-    ax.text(4, ax.get_ylim()[1] * 0.94, 'Db4', ha='center', fontsize=9,
-            color='#2E7D32', fontweight='bold')
-    ax.text(8, ax.get_ylim()[1] * 0.94, 'JPEG', ha='center', fontsize=9,
-            color='#B71C1C', fontweight='bold')
+    # Anotasi grup — ikuti urutan sort aktual (jpeg, wavelet_db4, wavelet_haar)
+    methods_sorted = grp['method'].tolist()
+    group_ranges = {}
+    for i, m in enumerate(methods_sorted):
+        group_ranges.setdefault(m, []).append(i)
+
+    group_meta = {
+        'jpeg':         ('JPEG', '#B71C1C'),
+        'wavelet_db4':  ('Db4',  '#2E7D32'),
+        'wavelet_haar': ('Haar', '#1565C0'),
+    }
+    bg_colors = {'jpeg': '#E53935', 'wavelet_db4': '#2E7D32', 'wavelet_haar': '#1565C0'}
+
+    for method, indices in group_ranges.items():
+        lo = min(indices) - 0.5
+        hi = max(indices) + 0.5
+        label, color = group_meta[method]
+        ax.axvspan(lo, hi, alpha=0.05, color=bg_colors[method])
+        mid = (lo + hi) / 2
+        ax.text(mid, ax.get_ylim()[1] * 0.94, label,
+                ha='center', fontsize=9, color=color, fontweight='bold')
 
     plt.tight_layout()
     out = os.path.join(FIGURES_DIR, 'compression_time.png')
